@@ -958,6 +958,15 @@ Outfitter.cSpecialIDEvents =
 
 	Feigning = {Equip = "FEIGN_DEATH", Unequip = "NOT_FEIGN_DEATH"},
 
+	Monkey = {Equip = "MONKEY_ASPECT", Unequip = "NOT_MONKEY_ASPECT"},
+	Hawk = {Equip = "HAWK_ASPECT", Unequip = "NOT_HAWK_ASPECT"},
+	Cheetah = {Equip = "CHEETAH_ASPECT", Unequip = "NOT_CHEETAH_ASPECT"},
+	Pack = {Equip = "PACK_ASPECT", Unequip = "NOT_PACK_ASPECT"},
+	Beast = {Equip = "BEAST_ASPECT", Unequip = "NOT_BEAST_ASPECT"},
+	Wild = {Equip = "WILD_ASPECT", Unequip = "NOT_WILD_ASPECT"},
+	Viper = {Equip = "VIPER_ASPECT", Unequip = "NOT_VIPER_ASPECT"},
+	Dragonhawk = {Equip = "DRAGONHAWK_ASPECT", Unequip = "NOT_DRAGONHAWK_ASPECT"},
+
 	Evocate = {Equip = "EVOCATE", Unequip = "NOT_EVOCATE"},
 
 	Dining = {Equip = "DINING", Unequip = "NOT_DINING"},
@@ -1038,6 +1047,10 @@ Outfitter.cClassSpecialOutfits =
 
 Outfitter.cSpellIDToSpecialID =
 {
+	-- Hunter aspects, every rank
+
+	[13163] = "Monkey",
+
 	[13165] = "Hawk",
 	[14318] = "Hawk",
 	[14319] = "Hawk",
@@ -1047,8 +1060,21 @@ Outfitter.cSpellIDToSpecialID =
 	[25296] = "Hawk",
 	[27044] = "Hawk",
 
-	[61846] = "Hawk",
-	[61847] = "Hawk",
+	[5118] = "Cheetah",
+	[13159] = "Pack",
+	[13161] = "Beast",
+
+	[20043] = "Wild",
+	[20190] = "Wild",
+	[27045] = "Wild",
+	[49071] = "Wild",
+
+	[34074] = "Viper",
+
+	[61846] = "Dragonhawk",
+	[61847] = "Dragonhawk",
+
+	-- Everything else
 
 	[12051] = "Evocate",
 	[2645] = "GhostWolf",
@@ -5503,8 +5529,8 @@ function Outfitter:GetPlayerAuraStates()
 		self.AuraStates[vKey] = false
 	end
 
-	-- Leave every state cleared while the auras are off limits.  RegenEnabled and
-	-- the UNIT_AURA handler bring them back once the restriction lifts
+	-- Leave every state cleared while the auras are off limits.  UpdateAuraStates
+	-- doesn't ask while they are, so this is only a safety net
 
 	if self:AuraDataIsRestricted() then
 		return self.AuraStates
@@ -5609,30 +5635,35 @@ end
 function Outfitter:UpdateAuraStates()
 	self:BeginEquipmentUpdate()
 
-	-- Check for special aura outfits
+	-- Check for special aura outfits.  Skip this while the auras are off limits
+	-- rather than treating every aura as gone, otherwise outfits such as Hawk
+	-- would come off at the start of every fight and go back on at the end.
+	-- RegenEnabled re-reads the states once the restriction lifts
 
-	local vAuraStates = self:GetPlayerAuraStates()
+	if not self:AuraDataIsRestricted() then
+		local vAuraStates = self:GetPlayerAuraStates()
 
-	for vSpecialID, vIsActive in pairs(vAuraStates) do
-		if vSpecialID == "Feigning" then
-			self.IsFeigning = vIsActive
+		for vSpecialID, vIsActive in pairs(vAuraStates) do
+			if vSpecialID == "Feigning" then
+				self.IsFeigning = vIsActive
+			end
+
+			if not Outfitter.SpecialState[vSpecialID] then
+				self.SpecialState[vSpecialID] = false
+			end
+
+			-- Don't equip the dining outfit if health and mana are almost topped up
+
+			if vSpecialID == "Dining"
+			and vIsActive
+			and self:PlayerIsFull() then
+				vIsActive = false
+			end
+
+			-- Update the state
+
+			self:SetSpecialOutfitEnabled(vSpecialID, vIsActive)
 		end
-
-		if not Outfitter.SpecialState[vSpecialID] then
-			self.SpecialState[vSpecialID] = false
-		end
-
-		-- Don't equip the dining outfit if health and mana are almost topped up
-
-		if vSpecialID == "Dining"
-		and vIsActive
-		and self:PlayerIsFull() then
-			vIsActive = false
-		end
-
-		-- Update the state
-
-		self:SetSpecialOutfitEnabled(vSpecialID, vIsActive)
 	end
 
 	self:UpdateMountedState()
