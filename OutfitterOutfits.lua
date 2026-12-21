@@ -198,8 +198,8 @@ end
 function Outfitter._OutfitMethods:IsComplete()
 	for _, vInventorySlot in ipairs(Outfitter.cSlotNames) do
 		if not self.Items[vInventorySlot] then
-			if vInventorySlot == "ShirtSlot" or vInventorySlot == "TabardSlot" then
-				-- Ignore shirt and tabard slots
+			if vInventorySlot == "ShirtSlot" or vInventorySlot == "TabardSlot" or vInventorySlot == "AmmoSlot" then
+				-- Ignore shirt, tabard and ammo slots
 			else
 				return false
 			end
@@ -243,8 +243,10 @@ function Outfitter._OutfitMethods:CheckOutfit(pCategoryID)
 		self.Items = {}
 	end
 	
-	-- Ammo slot is no longer in the game, ensure it's removed from the database too
-	self.Items.AmmoSlot = nil;
+	-- Retail no longer has an ammo slot, ensure it's removed from the database too
+	if not Outfitter.HasAmmoSlot then
+		self.Items.AmmoSlot = nil;
+	end
 	
 	for vInventorySlot, vItem in pairs(self.Items) do
 		for vField, vDefaultValue in pairs(self.DefaultRepairValues) do
@@ -907,8 +909,8 @@ function Outfitter._OutfitMethodsEM:IsComplete()
 				or vMainHandItem.InvType ~= "INVTYPE_2HWEAPON" then
 					return false
 				end
-			elseif vSlotName == "ShirtSlot" or vSlotName == "TabardSlot" then
-				-- Ignore shirt and tabard slots
+			elseif vSlotName == "ShirtSlot" or vSlotName == "TabardSlot" or vSlotName == "AmmoSlot" then
+				-- Ignore shirt, tabard and ammo slots
 			else
 				return false
 			end

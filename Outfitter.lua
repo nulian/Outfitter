@@ -883,6 +883,69 @@ Outfitter.cInvTypeToSlotName =
 	INVTYPE_RELIC = {SlotName = "MainHandSlot"},
 }
 
+-- WoW Forever still has the ranged and ammo slots, which retail removed in
+-- 5.0 and 4.0.  Retail still resolves "RangedSlot" through
+-- GetInventorySlotInfo, so ask the paper doll whether the slots are in use
+-- rather than probing slot names.  Run this from Initialize, before the slot
+-- ID map is built, because the answers aren't reliable while files load
+
+function Outfitter:AddClassicSlots()
+	local vPaperDoll = C_PaperDollInfo
+
+	self.HasRangedSlot = vPaperDoll ~= nil
+		and vPaperDoll.IsRangedSlotShown ~= nil
+		and vPaperDoll.IsRangedSlotShown() == true
+
+	self.HasAmmoSlot = vPaperDoll ~= nil
+		and vPaperDoll.AmmoNeeded ~= nil
+		and vPaperDoll.AmmoNeeded() == true
+
+	if self.HasRangedSlot then
+		-- Keep it with the weapons since it has durability
+		local vIndex = tIndexOf(self.cSlotNames, "SecondaryHandSlot")
+		table.insert(self.cSlotNames, vIndex + 1, "RangedSlot")
+
+		self.cSlotDisplayNames.RangedSlot = RANGEDSLOT or "Ranged"
+
+		for _, vInvType in ipairs({"INVTYPE_RANGED", "INVTYPE_RANGEDRIGHT", "INVTYPE_THROWN", "INVTYPE_RELIC"}) do
+			self.cInvTypeToSlotName[vInvType] = {SlotName = "RangedSlot"}
+		end
+	end
+
+	if self.HasAmmoSlot then
+		table.insert(self.cSlotNames, "AmmoSlot")
+
+		self.cSlotDisplayNames.AmmoSlot = AMMOSLOT or "Ammo"
+		self.cInvTypeToSlotName.INVTYPE_AMMO = {SlotName = "AmmoSlot"}
+	end
+
+	-- Rebuild the slot ordering to account for the new entries
+	wipe(self.cSlotOrder)
+	for vIndex, vSlotName in ipairs(self.cSlotNames) do
+		self.cSlotOrder[vSlotName] = vIndex
+	end
+
+	-- Outfitter.xml only has slot enable checkboxes for the retail slots, so
+	-- create the rest here.  They're anchored to the paper doll buttons, so
+	-- they follow them when the paper doll hides one (e.g. the ammo slot
+	-- for classes that don't use ammo)
+	for _, vSlotName in ipairs({"RangedSlot", "AmmoSlot"}) do
+		local vSlotButton = _G["Character"..vSlotName]
+
+		if self.cSlotOrder[vSlotName] and not _G["OutfitterEnable"..vSlotName] then
+			local vCheckbox = CreateFrame("CheckButton", "OutfitterEnable"..vSlotName, OutfitterSlotEnables, "OutfitterEnableTemplate")
+			vCheckbox.SlotName = vSlotName
+			vCheckbox.SlotButton = vSlotButton
+
+			if vSlotButton then
+				vCheckbox:SetPoint("TOPLEFT", vSlotButton, "TOPLEFT", -4, 4)
+			else
+				vCheckbox:Hide()
+			end
+		end
+	end
+end
+
 Outfitter.cHalfAlternateStatSlot =
 {
 	Trinket0Slot = "Trinket1Slot",
@@ -4208,6 +4271,11 @@ function Outfitter:UpdateSlotEnables(pOutfit, pInventoryCache)
 	for _, vInventorySlot in ipairs(self.cSlotNames) do
 		local vCheckbox = _G["OutfitterEnable"..vInventorySlot]
 
+		-- Ranged and ammo checkboxes follow their paper doll button
+		if vCheckbox.SlotButton then
+			vCheckbox:SetShown(vCheckbox.SlotButton:IsShown())
+		end
+
 		if not pOutfit:SlotIsEnabled(vInventorySlot) then
 			vCheckbox:SetChecked(false)
 		else
@@ -6103,6 +6171,9 @@ function Outfitter:Initialize()
 		SlashCmdList.UNEQUIP = self.UnequipItemByName
 		SLASH_UNEQUIP1 = "/unequip"
 	end
+
+	-- Add the ranged and ammo slots on clients that still have them
+	self:AddClassicSlots()
 
 	-- Initialize the slot ID map
 	self.cSlotIDs = {}
