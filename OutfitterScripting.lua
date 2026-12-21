@@ -1089,10 +1089,52 @@ end
 		Script = Outfitter:GenerateSimpleScript("FEIGN_DEATH", Outfitter.cHunterFeignDeathDescription),
 	},
 	{
+		Name = Outfitter.cHunterMonkey,
+		ID = "Monkey",
+		Class = "HUNTER",
+		Script = Outfitter:GenerateSimpleScript("MONKEY_ASPECT", Outfitter.cHunterMonkeyDescription),
+	},
+	{
 		Name = Outfitter.cHunterHawk,
 		ID = "Hawk",
 		Class = "HUNTER",
 		Script = Outfitter:GenerateSimpleScript("HAWK_ASPECT", Outfitter.cHunterHawkDescription),
+	},
+	{
+		Name = Outfitter.cHunterCheetah,
+		ID = "Cheetah",
+		Class = "HUNTER",
+		Script = Outfitter:GenerateSimpleScript("CHEETAH_ASPECT", Outfitter.cHunterCheetahDescription),
+	},
+	{
+		Name = Outfitter.cHunterPack,
+		ID = "Pack",
+		Class = "HUNTER",
+		Script = Outfitter:GenerateSimpleScript("PACK_ASPECT", Outfitter.cHunterPackDescription),
+	},
+	{
+		Name = Outfitter.cHunterBeast,
+		ID = "Beast",
+		Class = "HUNTER",
+		Script = Outfitter:GenerateSimpleScript("BEAST_ASPECT", Outfitter.cHunterBeastDescription),
+	},
+	{
+		Name = Outfitter.cHunterWild,
+		ID = "Wild",
+		Class = "HUNTER",
+		Script = Outfitter:GenerateSimpleScript("WILD_ASPECT", Outfitter.cHunterWildDescription),
+	},
+	{
+		Name = Outfitter.cHunterViper,
+		ID = "Viper",
+		Class = "HUNTER",
+		Script = Outfitter:GenerateSimpleScript("VIPER_ASPECT", Outfitter.cHunterViperDescription),
+	},
+	{
+		Name = Outfitter.cHunterDragonhawk,
+		ID = "Dragonhawk",
+		Class = "HUNTER",
+		Script = Outfitter:GenerateSimpleScript("DRAGONHAWK_ASPECT", Outfitter.cHunterDragonhawkDescription),
 	},
 	{
 		Name = Outfitter.cSoloOutfit,

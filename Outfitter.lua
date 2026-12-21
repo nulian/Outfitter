@@ -958,7 +958,14 @@ Outfitter.cSpecialIDEvents =
 
 	Feigning = {Equip = "FEIGN_DEATH", Unequip = "NOT_FEIGN_DEATH"},
 
+	Monkey = {Equip = "MONKEY_ASPECT", Unequip = "NOT_MONKEY_ASPECT"},
 	Hawk = {Equip = "HAWK_ASPECT", Unequip = "NOT_HAWK_ASPECT"},
+	Cheetah = {Equip = "CHEETAH_ASPECT", Unequip = "NOT_CHEETAH_ASPECT"},
+	Pack = {Equip = "PACK_ASPECT", Unequip = "NOT_PACK_ASPECT"},
+	Beast = {Equip = "BEAST_ASPECT", Unequip = "NOT_BEAST_ASPECT"},
+	Wild = {Equip = "WILD_ASPECT", Unequip = "NOT_WILD_ASPECT"},
+	Viper = {Equip = "VIPER_ASPECT", Unequip = "NOT_VIPER_ASPECT"},
+	Dragonhawk = {Equip = "DRAGONHAWK_ASPECT", Unequip = "NOT_DRAGONHAWK_ASPECT"},
 
 	Evocate = {Equip = "EVOCATE", Unequip = "NOT_EVOCATE"},
 
@@ -1040,6 +1047,10 @@ Outfitter.cClassSpecialOutfits =
 
 Outfitter.cSpellIDToSpecialID =
 {
+	-- Hunter aspects, every rank
+
+	[13163] = "Monkey",
+
 	[13165] = "Hawk",
 	[14318] = "Hawk",
 	[14319] = "Hawk",
@@ -1049,8 +1060,21 @@ Outfitter.cSpellIDToSpecialID =
 	[25296] = "Hawk",
 	[27044] = "Hawk",
 
-	[61846] = "Hawk",
-	[61847] = "Hawk",
+	[5118] = "Cheetah",
+	[13159] = "Pack",
+	[13161] = "Beast",
+
+	[20043] = "Wild",
+	[20190] = "Wild",
+	[27045] = "Wild",
+	[49071] = "Wild",
+
+	[34074] = "Viper",
+
+	[61846] = "Dragonhawk",
+	[61847] = "Dragonhawk",
+
+	-- Everything else
 
 	[12051] = "Evocate",
 	[2645] = "GhostWolf",
