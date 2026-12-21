@@ -341,9 +341,14 @@ function Outfitter.PawnScalesCategory:GetNumStats()
 	
 	for _, vScaleName in ipairs(vScaleNames) do
 		if PawnIsScaleVisible(vScaleName) then
+			-- PawnGetAllScales returns internal names, which for Pawn's built-in
+			-- scales look like "Classic":SHAMAN1.  Show the localized name
+			-- ("Shaman: Elemental") but keep the internal one for matching item
+			-- values and in the ID, which saved outfits refer to
 			local vScale =
 			{
-				Name = vScaleName,
+				Name = PawnGetScaleLocalizedName and PawnGetScaleLocalizedName(vScaleName) or vScaleName,
+				ScaleName = vScaleName,
 				ID = "Pawn_"..vScaleName,
 			}
 			
@@ -405,7 +410,7 @@ function Outfitter._PawnScaleStat:GetItemScore(pItem)
 				for _, vEntry in pairs(vItemData.Values) do
 					local vScaleName, vValue, UnenchantedValue = vEntry[1], vEntry[2], vEntry[3]
 		
-					if vScaleName == self.Name then
+					if vScaleName == self.ScaleName then
 						vScore = vValue
 						break
 					end
