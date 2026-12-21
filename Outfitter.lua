@@ -958,6 +958,8 @@ Outfitter.cSpecialIDEvents =
 
 	Feigning = {Equip = "FEIGN_DEATH", Unequip = "NOT_FEIGN_DEATH"},
 
+	Hawk = {Equip = "HAWK_ASPECT", Unequip = "NOT_HAWK_ASPECT"},
+
 	Evocate = {Equip = "EVOCATE", Unequip = "NOT_EVOCATE"},
 
 	Dining = {Equip = "DINING", Unequip = "NOT_DINING"},
@@ -5503,8 +5505,8 @@ function Outfitter:GetPlayerAuraStates()
 		self.AuraStates[vKey] = false
 	end
 
-	-- Leave every state cleared while the auras are off limits.  RegenEnabled and
-	-- the UNIT_AURA handler bring them back once the restriction lifts
+	-- Leave every state cleared while the auras are off limits.  UpdateAuraStates
+	-- doesn't ask while they are, so this is only a safety net
 
 	if self:AuraDataIsRestricted() then
 		return self.AuraStates
@@ -5609,30 +5611,35 @@ end
 function Outfitter:UpdateAuraStates()
 	self:BeginEquipmentUpdate()
 
-	-- Check for special aura outfits
+	-- Check for special aura outfits.  Skip this while the auras are off limits
+	-- rather than treating every aura as gone, otherwise outfits such as Hawk
+	-- would come off at the start of every fight and go back on at the end.
+	-- RegenEnabled re-reads the states once the restriction lifts
 
-	local vAuraStates = self:GetPlayerAuraStates()
+	if not self:AuraDataIsRestricted() then
+		local vAuraStates = self:GetPlayerAuraStates()
 
-	for vSpecialID, vIsActive in pairs(vAuraStates) do
-		if vSpecialID == "Feigning" then
-			self.IsFeigning = vIsActive
+		for vSpecialID, vIsActive in pairs(vAuraStates) do
+			if vSpecialID == "Feigning" then
+				self.IsFeigning = vIsActive
+			end
+
+			if not Outfitter.SpecialState[vSpecialID] then
+				self.SpecialState[vSpecialID] = false
+			end
+
+			-- Don't equip the dining outfit if health and mana are almost topped up
+
+			if vSpecialID == "Dining"
+			and vIsActive
+			and self:PlayerIsFull() then
+				vIsActive = false
+			end
+
+			-- Update the state
+
+			self:SetSpecialOutfitEnabled(vSpecialID, vIsActive)
 		end
-
-		if not Outfitter.SpecialState[vSpecialID] then
-			self.SpecialState[vSpecialID] = false
-		end
-
-		-- Don't equip the dining outfit if health and mana are almost topped up
-
-		if vSpecialID == "Dining"
-		and vIsActive
-		and self:PlayerIsFull() then
-			vIsActive = false
-		end
-
-		-- Update the state
-
-		self:SetSpecialOutfitEnabled(vSpecialID, vIsActive)
 	end
 
 	self:UpdateMountedState()

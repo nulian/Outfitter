@@ -1089,6 +1089,12 @@ end
 		Script = Outfitter:GenerateSimpleScript("FEIGN_DEATH", Outfitter.cHunterFeignDeathDescription),
 	},
 	{
+		Name = Outfitter.cHunterHawk,
+		ID = "Hawk",
+		Class = "HUNTER",
+		Script = Outfitter:GenerateSimpleScript("HAWK_ASPECT", Outfitter.cHunterHawkDescription),
+	},
+	{
 		Name = Outfitter.cSoloOutfit,
 		ID = "SOLO",
 		Category = "GENERAL",
